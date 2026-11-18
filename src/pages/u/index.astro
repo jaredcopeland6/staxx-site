@@ -1,0 +1,217 @@
+---
+// The shared profile page, staxxbooks.com/u/<username>/ (O-182), and the
+// invite form of it, /u/<username>/?invite=<code>.
+// One template for every person: worker/index.js serves this page for each
+// /u/... address, after filling in the title, the link-preview tags and the
+// person's data (the #profile-data script) from share_profile(), and caches
+// it. That data is only: username, display name, picture, ranked count, and
+// Top 3 (title, author, cover, score). Opened directly at /u/ it has nobody
+// and says so.
+//
+// Everything person-specific is drawn by the script at the bottom, as text
+// (never as HTML), so a name can't inject anything. The invite code is read
+// from the page's own address by that script; it never reaches the server.
+//
+// Honest about installs: iOS can't carry a link through an App Store or
+// TestFlight install, so the page says to tap the link again once Staxx is
+// installed (the app keeps it through sign-up, and the database counts it for
+// a new account only).
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import WaitlistForm from '../../components/WaitlistForm.astro';
+import site from '../../data/site.json';
+
+// A public TestFlight link, when Jared turns one on; until then the page
+// offers the waitlist.
+const testflight: string = (site as { testflight?: string }).testflight ?? '';
+---
+<Base
+  title="A reader on Staxx"
+  description="See their favorite books on Staxx."
+  themeColor="#F3EBDD"
+>
+  <div class="on-paper pf-page">
+    <div style="border-bottom: 1px solid var(--divider)">
+      <Header light ctaHref="#join" />
+    </div>
+
+    <main id="pf" class="pf" data-ready="false">
+      <section class="pf-hero">
+        <div class="pf-avatar-wrap" aria-hidden="true">
+          <div class="pf-avatar pf-avatar-fallback"><span id="pf-initial"></span></div>
+          <img id="pf-avatar" class="pf-avatar pf-avatar-img" alt="" width="96" height="96">
+        </div>
+        <h1 id="pf-name">We couldn't find that reader</h1>
+        <p id="pf-handle" class="pf-handle">The link may be old, or they may have changed their username.</p>
+        <p id="pf-count" class="pf-count" hidden></p>
+      </section>
+
+      <div class="pf-body">
+        <section id="pf-top" class="pf-card" aria-labelledby="pf-top-h" hidden>
+          <h2 id="pf-top-h">Top 3</h2>
+          <ol id="pf-top-list" class="pf-top-list"></ol>
+        </section>
+
+        <section id="join" class="pf-join" aria-labelledby="pf-join-h">
+          <h2 id="pf-join-h">Rank the books you've read</h2>
+          <p id="pf-join-text">Staxx learns your taste from your rankings and predicts your score for every book.</p>
+
+          <ol id="pf-steps" class="pf-steps" hidden>
+            <li><strong>Get Staxx.</strong> <span id="pf-step-get"></span></li>
+            <li><strong>Then tap your invite link again</strong> (or the button below) before or after you sign up. Links can't carry over through an install, so this step matters.</li>
+          </ol>
+
+          {testflight ? (
+            <a class="pf-cta" href={testflight} rel="noopener">Get Staxx on TestFlight</a>
+          ) : (
+            <WaitlistForm id="profile-waitlist" source="profile" />
+          )}
+          <a id="pf-open" class="pf-open" href="staxx://" hidden>Already have Staxx? Open in the app</a>
+        </section>
+      </div>
+    </main>
+
+    <Footer />
+  </div>
+
+  <script id="profile-data" type="application/json">null</script>
+  <script id="profile-config" type="application/json" set:html={JSON.stringify({ testflight: Boolean(testflight) })}></script>
+
+  <script>
+    type Book = { title: string; author: string | null; cover_url: string | null; score: number | string | null };
+    type Person = {
+      username: string;
+      display_name: string | null;
+      avatar_url: string | null;
+      ranked: number;
+      top: Book[];
+    };
+
+    const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+    const el = (tag: string, cls?: string, text?: string) => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text != null) e.textContent = text;
+      return e;
+    };
+    const readJson = <T,>(id: string): T | null => {
+      try {
+        return JSON.parse($(id).textContent || 'null');
+      } catch {
+        return null;
+      }
+    };
+
+    const person = readJson<Person>('profile-data');
+    const config = readJson<{ testflight: boolean }>('profile-config') ?? { testflight: false };
+    // Same shapes the app and the database use (storee-app lib/profileLink.js).
+    const USERNAME = /^[A-Za-z0-9_]{3,20}$/;
+    const raw = new URLSearchParams(location.search).get('invite');
+    const code = raw && /^[a-f0-9]{12}$/i.test(raw) ? raw.toLowerCase() : null;
+
+    if (person && USERNAME.test(person.username)) {
+      const p = person;
+      const name = (p.display_name ?? '').trim() || p.username;
+      $('pf-name').textContent = name;
+      $('pf-handle').textContent = `@${p.username}`;
+      const n = Number(p.ranked) || 0;
+      const count = $('pf-count');
+      count.textContent = n === 1 ? '1 book ranked' : `${n.toLocaleString('en-US')} books ranked`;
+      count.hidden = false;
+
+      // The first letter on a tile, under the picture if there is one.
+      $('pf-initial').textContent = name.slice(0, 1).toUpperCase();
+      if (p.avatar_url && /^https:\/\//.test(p.avatar_url)) {
+        // Fades in over the letter tile once loaded, like the covers.
+        const img = $<HTMLImageElement>('pf-avatar');
+        img.onload = () => img.classList.add('pf-in');
+        img.src = p.avatar_url;
+      }
+
+      if (p.top.length) {
+        const list = $('pf-top-list');
+        p.top.forEach((b, i) => {
+          const row = el('li', 'pf-book');
+          const cover = el('span', 'pf-cover');
+          const fallback = el('span', 'pf-cover-fallback', b.title);
+          cover.append(fallback);
+          if (b.cover_url && /^https:\/\//.test(b.cover_url)) {
+            const img = document.createElement('img');
+            img.alt = '';
+            img.loading = 'lazy';
+            // Fades in once loaded, over the title tile (no snap).
+            img.onload = () => img.classList.add('pf-in');
+            img.src = b.cover_url;
+            cover.append(img);
+          }
+          const text = el('span', 'pf-book-text');
+          text.append(el('span', 'pf-rank', `#${i + 1}`), el('span', 'pf-title', b.title));
+          if (b.author) text.append(el('span', 'pf-author', b.author));
+          const score = b.score == null ? null : Number(b.score);
+          row.append(cover, text);
+          if (score != null && Number.isFinite(score)) {
+            const badge = el('span', 'pf-score', score.toFixed(1));
+            badge.setAttribute('aria-label', `Score ${score.toFixed(1)} out of 10`);
+            row.append(badge);
+          }
+          list.append(row);
+        });
+        $('pf-top').hidden = false;
+      }
+
+      const open = $<HTMLAnchorElement>('pf-open');
+      open.href = `staxx://u/${p.username}${code ? `?invite=${code}` : ''}`;
+      open.hidden = false;
+
+      if (code) {
+        $('pf-join-h').textContent = `${name} invited you to Staxx`;
+        $('pf-join-text').textContent = `Join through this link and you and ${name} will follow each other, so you see each other's rankings. Either of you can unfollow at any time.`;
+        $('pf-step-get').textContent = config.testflight
+          ? 'Staxx is in beta on TestFlight, Apple’s app for trying apps early.'
+          : 'Staxx is in a small beta. Join the waitlist below and we\u2019ll send you a way in.';
+        $('pf-steps').hidden = false;
+        open.textContent = 'Open this invite in Staxx';
+      } else {
+        open.textContent = `Already on Staxx? Open ${name}'s profile in the app`;
+      }
+      $('pf').dataset.ready = 'true';
+    }
+  </script>
+</Base>
+
+<style is:global>
+  .pf-page { background: var(--bg); }
+  .pf { max-width: 640px; margin: 0 auto; }
+  .pf-hero { background: var(--band); padding: 28px 20px 26px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .pf-avatar-wrap { position: relative; width: 96px; height: 96px; }
+  .pf-avatar { position: absolute; inset: 0; width: 96px; height: 96px; border-radius: 50%; box-shadow: 0 8px 20px rgba(23,28,41,.14); }
+  .pf-avatar-fallback { display: flex; align-items: center; justify-content: center; background: var(--ink); color: var(--ink-text); font-family: var(--serif); font-weight: 600; font-size: 40px; }
+  .pf-avatar-img { object-fit: cover; opacity: 0; transition: opacity 260ms ease; }
+  .pf-avatar-img.pf-in { opacity: 1; }
+  .pf-hero h1 { margin: 16px 0 0; font-family: var(--serif); font-weight: 600; font-size: 30px; line-height: 1.12; overflow-wrap: anywhere; }
+  .pf-handle { margin: 4px 0 0; font-size: 16px; color: var(--text-2); }
+  .pf-count { margin: 8px 0 0; font-weight: 600; font-size: 15px; color: var(--accent); }
+  .pf-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .pf-card { background: var(--surface); border-radius: 18px; padding: 16px; box-shadow: 0 1px 2px rgba(23,28,41,.06), 0 8px 24px rgba(23,28,41,.06); }
+  .pf-card h2, .pf-join h2 { margin: 0; font-family: var(--serif); font-weight: 600; font-size: 21px; }
+  .pf-top-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .pf-book { display: flex; align-items: center; gap: 12px; }
+  .pf-cover { position: relative; flex: none; width: 56px; height: 84px; border-radius: 4px; overflow: hidden; background: var(--surface-muted); }
+  .pf-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 260ms ease; }
+  .pf-cover img.pf-in { opacity: 1; }
+  .pf-cover-fallback { position: absolute; inset: 0; padding: 6px; background: var(--ink); color: var(--ink-brass); font-family: var(--serif); font-size: 11px; line-height: 1.2; overflow: hidden; }
+  .pf-book-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .pf-rank { font-weight: 700; font-size: 13px; color: var(--muted); }
+  .pf-title { font-family: var(--serif); font-weight: 600; font-size: 17px; line-height: 1.2; overflow-wrap: anywhere; }
+  .pf-author { font-size: 14px; color: var(--text-2); }
+  .pf-score { flex: none; min-width: 44px; padding: 6px 8px; border-radius: 999px; background: var(--accent); color: var(--ink-text); text-align: center; font-weight: 700; font-size: 15px; }
+  .pf-join { background: var(--ink); color: var(--ink-text); border-radius: 22px; padding: 24px 18px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; scroll-margin-top: 16px; }
+  .pf-join p { margin: 0; color: var(--ink-text-2); font-size: 16px; line-height: 1.5; }
+  .pf-steps { margin: 0; padding: 0 0 0 20px; text-align: left; color: var(--ink-text-2); font-size: 15px; line-height: 1.5; display: flex; flex-direction: column; gap: 8px; }
+  .pf-steps strong { color: var(--ink-text); }
+  .pf-cta { min-height: 48px; padding: 0 22px; display: flex; align-items: center; border-radius: 999px; background: var(--ink-text); color: var(--ink); font-weight: 700; font-size: 16px; text-decoration: none; }
+  .pf-open { min-height: 44px; display: flex; align-items: center; color: var(--ink-accent-text); font-weight: 600; font-size: 15px; text-decoration: none; }
+  .pf-open:hover { color: var(--ink-text); }
+  .pf [hidden] { display: none !important; }
+</style>

@@ -11,7 +11,10 @@ export default defineConfig({
   trailingSlash: 'always',
   build: { format: 'directory' },
   // og-card is only the source of the link-preview picture, not a real page.
-  // /b/ is the shared-book template (worker/index.js fills it per book), not a page of its own.
-  integrations: [sitemap({ filter: (page) => !page.includes('/og-card/') && !page.includes('/b/') })],
+  // /b/ and /u/ are the shared-book and shared-profile templates (worker/index.js
+  // fills them per book or person), not pages of their own.
+  integrations: [
+    sitemap({ filter: (page) => !page.includes('/og-card/') && !page.includes('/b/') && !page.includes('/u/') }),
+  ],
   devToolbar: { enabled: false },
 });
