@@ -1,7 +1,7 @@
 ---
 title: "Privacy Policy"
 description: "What Staxx collects, who can see it, the services we use, and how to delete your account."
-updated: 2026-11-19
+updated: 2026-11-27
 ---
 
 Staxx is a social book-tracking app: you rank books you've read against each other, keep a shelf of what you want to read, and see what people you follow are reading. This page describes exactly what the app collects, why, and who can see it - matched to what the app actually does, not a generic template.
@@ -11,7 +11,7 @@ Staxx is a social book-tracking app: you rank books you've read against each oth
 - **Email address** - collected at sign-up and managed by our authentication provider, Supabase Auth. We use it to identify your account and for account-related emails (e.g. confirming your address). We never see or store your password ourselves.
 - **Username** - your unique @handle, which other users see.
 - **Display name** - optional, up to 40 characters. If you set one, it's shown on your profile, in the activity feed, and in people search, alongside your username. It can be any name you like, including your real name. You can change or clear it at any time in Edit profile.
-- **Profile picture** - optional. If you choose one, the image is resized on your device and stored by our backend provider. You can replace it at any time, and deleting your account deletes it. See "Who can see your information" for an important note about how it is served.
+- **Profile picture** - optional. If you choose one, the image is resized on your device and stored by our backend provider. You can replace it at any time, and deleting your account deletes it. See "Who can see your information" for who can view it.
 - **Books you shelve and rank** - which books you've marked as to-be-read, currently reading, or read, plus the 0-10 score and rank position each ranked book receives, and the date you finished each book you mark read (filled in automatically when you mark it read, and editable). Books added in bulk without a date (from a Goodreads import, or the favorites you pick at sign-up) are marked as added on that day, not finished on it, until you enter a date.
 - **Reading goal** - optional. If you set a goal for a year, we store the year, whether it counts books or pages, the number you're aiming for, and whether you chose to show it on your profile. Your progress is worked out from your read books; it isn't stored separately.
 - **Written reviews** - optional. If you write a review of a book you've ranked (up to 15,000 characters), it's saved with that ranking and shown with it.
@@ -41,7 +41,7 @@ Staxx is a social app, and most of the data above is visible to other signed-in 
 
 **Shared book pages are public.** When you share a book from Staxx, the link opens a page on staxxbooks.com that anyone can see without signing in. It shows the book's details (title, author, cover, genres, and what the book is like), plus Staxx's average score for it once at least five readers have ranked it. It never shows who ranked it, what anyone scored it, or who shared it. The score you send with a share is only in the message you write.
 
-**Your profile picture is more public than the rest.** Unlike everything above, which requires a signed-in account to read, a profile picture is served from a public web address. Anyone who has that address can view the image without signing in to Staxx, and it may be cached by browsers or content delivery networks after you replace or delete it. Addresses are not listed or published anywhere, so this is not the same as the image being searchable - but please treat a profile picture as public, and don't upload anything you would not want seen outside the app. Only you can change or remove your own picture.
+**Your profile picture is seen only by signed-in readers.** Your profile picture can only be seen by people signed in to Staxx who can see your profile, so not by anyone you've blocked or who has blocked you. The app opens it through a private link that stops working after an hour, so a picture you replace or delete, or that we remove, stops being viewable within about an hour, although a phone that has already shown it may keep a copy in its cache. Pages on staxxbooks.com that anyone can open never show your picture. Only you can change or remove your own picture.
 
 ## How we use your information
 
