@@ -48,6 +48,8 @@ Staxx is a social app, and most of the data above is visible to other signed-in 
 
 **Shared book pages are public.** When you share a book from Staxx, the link opens a page on staxxbooks.com that anyone can see without signing in. It shows the book's details (title, author, cover, genres, and what the book is like), plus Staxx's average score for it once at least five readers have ranked it. It never shows who ranked it, what anyone scored it, or who shared it. The score you send with a share is only in the message you write.
 
+**Your profile page is public.** Staxx gives you a page at staxxbooks.com/u/ followed by your username, which anyone with the link can open without signing in, and the invite links you share lead to it. It shows your username, display name, how many books you've ranked, and your top 3 books with their scores, and nothing else: never your picture, shelf, reviews, or follows. It asks search engines not to list it. To turn it off, switch off "Show my page on staxxbooks.com" in Settings; the page then shows only your name, and only to someone who opens a link with your invite code. Suspended accounts have no page.
+
 **Your profile picture is seen only by signed-in readers.** Your profile picture can only be seen by people signed in to Staxx who can see your profile, so not by anyone you've blocked or who has blocked you. The app opens it through a private link that stops working after an hour, so a picture you replace or delete, or that we remove, stops being viewable within about an hour, although a phone that has already shown it may keep a copy in its cache. Pages on staxxbooks.com that anyone can open never show your picture. Only you can change or remove your own picture.
 
 ## How we use your information

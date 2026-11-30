@@ -8,14 +8,16 @@
 // fills the /b/ template's title, description and link-preview tags, puts the
 // data in the page for its script to draw, and caches the result for an hour,
 // so most opens never reach the database.
-// For a person it asks share_profile() (username, display name, picture,
-// ranked count and Top 3, nothing else; nothing at all for a suspended,
-// unknown, or not-yet-named account) and does the same with the /u/
-// template, cached for only 5 minutes so a suspension or a removed picture
-// leaves the web quickly. The ?invite=<code> part of an invite link is never
-// sent to the database or put in the cache key: the page's own script reads
-// it to build its "Open in Staxx" link. Profile pages ask search engines not
-// to index them (noindex): they are for people who were sent the link.
+// For a person it asks share_profile() (username, display name, ranked count
+// and Top 3, nothing else, never a picture; nothing at all for a suspended,
+// hidden, unknown, or not-yet-named account, or one whose page is switched
+// off) and does the same with the /u/ template, cached for only 5 minutes so
+// a suspension or a switched-off page leaves the web quickly. The page's own
+// script reads the ?invite=<code> part to show the code. Only when the page
+// is switched off does the code go to the database, which then gives the
+// name alone if the code is that reader's; that page is never cached. Profile
+// pages ask search engines not to index them (noindex): they are for people
+// who were sent the link.
 //
 // Needs two settings in Cloudflare (Workers > staxx-site > Settings):
 //   SUPABASE_URL        the project URL (a plain variable, in wrangler.jsonc)
@@ -218,10 +220,18 @@ async function render(id, url, env) {
   });
 }
 
-async function renderProfile(username, url, env) {
+/** An invite code from ?invite=, in the shape the database stores, or null. */
+export function inviteParam(url) {
+  const raw = String(url.searchParams.get('invite') ?? '').replace(/[\s-]/g, '');
+  if (/^(?=.*[2-9])[2-9A-HJKMNP-Z]{6}$/i.test(raw)) return raw.toUpperCase();
+  if (/^[a-f0-9]{12}$/i.test(raw)) return raw.toLowerCase();
+  return null;
+}
+
+async function renderProfile(username, url, env, invite = null) {
   let person;
   try {
-    person = await callRpc('share_profile', { p_username: username }, env);
+    person = await callRpc('share_profile', invite ? { p_username: username, p_invite: invite } : { p_username: username }, env);
   } catch (err) {
     console.error('[profile page]', err);
     return unavailable('/u/', 'profile', err, url, env, NOINDEX_HEADER, NOINDEX_META);
@@ -243,8 +253,12 @@ async function renderProfile(username, url, env) {
 
   const name = profileName(person);
   const canonical = `${SITE}/u/${person.username}/`;
-  const title = name === person.username ? `@${person.username} on Staxx` : `${name} (@${person.username}) on Staxx`;
-  const description = profileDescription(person);
+  const title = person.name_only
+    ? `${name} invited you to Staxx`
+    : name === person.username
+      ? `@${person.username} on Staxx`
+      : `${name} (@${person.username}) on Staxx`;
+  const description = person.name_only ? 'Rank the books you read, and see what your friends love.' : profileDescription(person);
 
   // The link preview keeps the site's own picture: a person's photo shows on
   // the page itself, not copied into every chat the link is sent to.
@@ -264,7 +278,8 @@ async function renderProfile(username, url, env) {
     status: 200,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': `public, max-age=${PROFILE_CACHE_SECONDS}`,
+      // A name-only page was opened with someone's invite code: never shared or kept.
+      'Cache-Control': person.name_only ? 'private, no-store' : `public, max-age=${PROFILE_CACHE_SECONDS}`,
       ...SECURITY_HEADERS,
       ...NOINDEX_HEADER,
     },
@@ -306,7 +321,13 @@ export default {
       // entry. The query (an invite code) is left out on purpose.
       const version = await templateVersion('/u/', url, env);
       const cacheKey = new Request(`${url.origin}/u/${username.toLowerCase()}/?v=${version}`, { method: 'GET' });
-      return cached(cacheKey, ctx, () => renderProfile(username, url, env));
+      const res = await cached(cacheKey, ctx, () => renderProfile(username, url, env));
+      // Not found as a public page, but the link carries an invite code: the
+      // page may be switched off, and the code earns the name alone.
+      const invite = res.status === 404 ? inviteParam(url) : null;
+      if (!invite) return res;
+      const named = await renderProfile(username, url, env, invite);
+      return named.status === 200 ? named : res;
     }
 
     const match = url.pathname.match(/^\/b\/([^/]+)(?:\/[^/]*)?\/?$/);

@@ -12,10 +12,20 @@
 // (never as HTML), so a name can't inject anything. The invite code is read
 // from the page's own address by that script; it never reaches the server.
 //
-// Honest about installs: iOS can't carry a link through an App Store or
-// TestFlight install, so the page says to tap the link again once Staxx is
-// installed (the app keeps it through sign-up, and the database counts it for
-// a new account only).
+// Installs: iOS can't carry a link through an App Store or TestFlight
+// install, so an invite page shows the inviter's short code (K7P2QX) and a
+// "Copy code and get Staxx" button: it copies the code, then opens TestFlight
+// (or the waitlist until there's a public link). At sign-up, Staxx's Paste
+// button fills the code in (Jared, 2026-11-29: short codes, least friction).
+// Someone who already has Staxx never sees this page: the app claims /u/
+// links (apple-app-site-association) and keeps the invite itself.
+//
+// Name only: when a reader has switched off "Show my page on staxxbooks.com",
+// share_profile() gives the worker their name and nothing else, and only for
+// a link with their invite code; the count and Top 3 stay hidden.
+//
+// No pictures: profile pictures are private to signed-in readers (O-44), so
+// share_profile() doesn't return one and the page shows the first letter.
 import Base from '../../layouts/Base.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
@@ -40,7 +50,6 @@ const testflight: string = (site as { testflight?: string }).testflight ?? '';
       <section class="pf-hero">
         <div class="pf-avatar-wrap" aria-hidden="true">
           <div class="pf-avatar pf-avatar-fallback"><span id="pf-initial"></span></div>
-          <img id="pf-avatar" class="pf-avatar pf-avatar-img" alt="" width="96" height="96">
         </div>
         <h1 id="pf-name">We couldn't find that reader</h1>
         <p id="pf-handle" class="pf-handle">The link may be old, or they may have changed their username.</p>
@@ -57,16 +66,24 @@ const testflight: string = (site as { testflight?: string }).testflight ?? '';
           <h2 id="pf-join-h">Rank the books you've read</h2>
           <p id="pf-join-text">Staxx learns your taste from your rankings and predicts your score for every book.</p>
 
+          <div id="pf-code-box" class="pf-code-box" hidden>
+            <span class="pf-code-label">Invite code</span>
+            <span id="pf-code" class="pf-code"></span>
+          </div>
           <ol id="pf-steps" class="pf-steps" hidden>
-            <li><strong>Get Staxx.</strong> <span id="pf-step-get"></span></li>
-            <li><strong>Then tap your invite link again</strong> (or the button below) before or after you sign up. Links can't carry over through an install, so this step matters.</li>
+            <li id="pf-step-get"></li>
+            <li>When you sign up, tap <strong>Paste</strong> next to “Invite code”.</li>
           </ol>
 
           {testflight ? (
-            <a class="pf-cta" href={testflight} rel="noopener">Get Staxx on TestFlight</a>
+            <a id="pf-get" class="pf-cta" href={testflight} rel="noopener">Get Staxx on TestFlight</a>
           ) : (
-            <WaitlistForm id="profile-waitlist" source="profile" />
+            <>
+              <button id="pf-copy" class="pf-cta" type="button" hidden>Copy invite code</button>
+              <WaitlistForm id="profile-waitlist" source="profile" />
+            </>
           )}
+          <p id="pf-copied" class="pf-copied" role="status" aria-live="polite"></p>
           <a id="pf-open" class="pf-open" href="staxx://" hidden>Already have Staxx? Open in the app</a>
         </section>
       </div>
@@ -83,9 +100,9 @@ const testflight: string = (site as { testflight?: string }).testflight ?? '';
     type Person = {
       username: string;
       display_name: string | null;
-      avatar_url: string | null;
-      ranked: number;
+      ranked?: number;
       top: Book[];
+      name_only?: boolean;
     };
 
     const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -107,29 +124,30 @@ const testflight: string = (site as { testflight?: string }).testflight ?? '';
     const config = readJson<{ testflight: boolean }>('profile-config') ?? { testflight: false };
     // Same shapes the app and the database use (storee-app lib/profileLink.js).
     const USERNAME = /^[A-Za-z0-9_]{3,20}$/;
-    const raw = new URLSearchParams(location.search).get('invite');
-    const code = raw && /^[a-f0-9]{12}$/i.test(raw) ? raw.toLowerCase() : null;
+    // Short codes (2-9 and A-Z without I, L, O) in capitals; old long ones in lower case.
+    const raw = (new URLSearchParams(location.search).get('invite') || '').replace(/[\s-]/g, '');
+    const code = /^(?=.*[2-9])[2-9A-HJKMNP-Z]{6}$/i.test(raw)
+      ? raw.toUpperCase()
+      : /^[a-f0-9]{12}$/i.test(raw)
+        ? raw.toLowerCase()
+        : null;
 
     if (person && USERNAME.test(person.username)) {
       const p = person;
       const name = (p.display_name ?? '').trim() || p.username;
       $('pf-name').textContent = name;
       $('pf-handle').textContent = `@${p.username}`;
-      const n = Number(p.ranked) || 0;
-      const count = $('pf-count');
-      count.textContent = n === 1 ? '1 book ranked' : `${n.toLocaleString('en-US')} books ranked`;
-      count.hidden = false;
-
-      // The first letter on a tile, under the picture if there is one.
-      $('pf-initial').textContent = name.slice(0, 1).toUpperCase();
-      if (p.avatar_url && /^https:\/\//.test(p.avatar_url)) {
-        // Fades in over the letter tile once loaded, like the covers.
-        const img = $<HTMLImageElement>('pf-avatar');
-        img.onload = () => img.classList.add('pf-in');
-        img.src = p.avatar_url;
+      if (!p.name_only) {
+        const n = Number(p.ranked) || 0;
+        const count = $('pf-count');
+        count.textContent = n === 1 ? '1 book ranked' : `${n.toLocaleString('en-US')} books ranked`;
+        count.hidden = false;
       }
 
-      if (p.top.length) {
+      // The first letter on a tile: pictures are private to signed-in readers.
+      $('pf-initial').textContent = name.slice(0, 1).toUpperCase();
+
+      if (!p.name_only && p.top.length) {
         const list = $('pf-top-list');
         p.top.forEach((b, i) => {
           const row = el('li', 'pf-book');
@@ -166,12 +184,41 @@ const testflight: string = (site as { testflight?: string }).testflight ?? '';
 
       if (code) {
         $('pf-join-h').textContent = `${name} invited you to Staxx`;
-        $('pf-join-text').textContent = `Join through this link and you and ${name} will follow each other, so you see each other's rankings. Either of you can unfollow at any time.`;
+        $('pf-join-text').textContent = `Sign up with ${name}'s code and you'll follow each other, so you see each other's rankings. Either of you can unfollow at any time.`;
+        $('pf-code').textContent = code;
+        $('pf-code-box').hidden = false;
         $('pf-step-get').textContent = config.testflight
-          ? 'Staxx is in beta on TestFlight, Apple’s app for trying apps early.'
-          : 'Staxx is in a small beta. Join the waitlist below and we\u2019ll send you a way in.';
+          ? 'Tap the button: it copies the code and opens TestFlight, Apple’s app for trying apps early. Install Staxx from there.'
+          : 'Staxx is in a small beta. Copy the code, then join the waitlist below and we\u2019ll send you a way in.';
         $('pf-steps').hidden = false;
-        open.textContent = 'Open this invite in Staxx';
+        open.textContent = 'Already have Staxx? Open this invite in the app';
+
+        // Copy first, then go: the code is waiting on the clipboard for Paste at sign-up.
+        const copied = $('pf-copied');
+        const copy = async () => {
+          try {
+            await navigator.clipboard.writeText(code);
+            copied.textContent = `Copied ${code}.`;
+            return true;
+          } catch {
+            copied.textContent = `Couldn't copy it. Your code is ${code}.`;
+            return false;
+          }
+        };
+        const get = document.getElementById('pf-get') as HTMLAnchorElement | null;
+        if (get) {
+          get.textContent = 'Copy code and get Staxx';
+          get.addEventListener('click', async (e) => {
+            e.preventDefault();
+            await copy();
+            location.href = get.href;
+          });
+        }
+        const copyOnly = document.getElementById('pf-copy');
+        if (copyOnly) {
+          copyOnly.hidden = false;
+          copyOnly.addEventListener('click', () => void copy());
+        }
       } else {
         open.textContent = `Already on Staxx? Open ${name}'s profile in the app`;
       }
@@ -187,8 +234,6 @@ const testflight: string = (site as { testflight?: string }).testflight ?? '';
   .pf-avatar-wrap { position: relative; width: 96px; height: 96px; }
   .pf-avatar { position: absolute; inset: 0; width: 96px; height: 96px; border-radius: 50%; box-shadow: 0 8px 20px rgba(23,28,41,.14); }
   .pf-avatar-fallback { display: flex; align-items: center; justify-content: center; background: var(--ink); color: var(--ink-text); font-family: var(--serif); font-weight: 600; font-size: 40px; }
-  .pf-avatar-img { object-fit: cover; opacity: 0; transition: opacity 260ms ease; }
-  .pf-avatar-img.pf-in { opacity: 1; }
   .pf-hero h1 { margin: 16px 0 0; font-family: var(--serif); font-weight: 600; font-size: 30px; line-height: 1.12; overflow-wrap: anywhere; }
   .pf-handle { margin: 4px 0 0; font-size: 16px; color: var(--text-2); }
   .pf-count { margin: 8px 0 0; font-weight: 600; font-size: 15px; color: var(--accent); }
@@ -211,6 +256,11 @@ const testflight: string = (site as { testflight?: string }).testflight ?? '';
   .pf-steps { margin: 0; padding: 0 0 0 20px; text-align: left; color: var(--ink-text-2); font-size: 15px; line-height: 1.5; display: flex; flex-direction: column; gap: 8px; }
   .pf-steps strong { color: var(--ink-text); }
   .pf-cta { min-height: 48px; padding: 0 22px; display: flex; align-items: center; border-radius: 999px; background: var(--ink-text); color: var(--ink); font-weight: 700; font-size: 16px; text-decoration: none; }
+  .pf-code-box { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 22px; border-radius: 16px; background: rgba(255,255,255,.08); }
+  .pf-code-label { font-size: 13px; color: var(--ink-text-2); }
+  .pf-code { font-weight: 700; font-size: 30px; letter-spacing: 3px; color: var(--ink-text); font-variant-numeric: tabular-nums; user-select: all; }
+  .pf-copied { min-height: 20px; font-size: 14px; }
+  button.pf-cta { border: 0; cursor: pointer; font-family: inherit; }
   .pf-open { min-height: 44px; display: flex; align-items: center; color: var(--ink-accent-text); font-weight: 600; font-size: 15px; text-decoration: none; }
   .pf-open:hover { color: var(--ink-text); }
   .pf [hidden] { display: none !important; }
