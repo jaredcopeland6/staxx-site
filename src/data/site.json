@@ -2,7 +2,7 @@
   "name": "Staxx",
   "url": "https://staxxbooks.com",
   "email": "admin@staxxbooks.com",
-  "testflight": "",
+  "testflight": "https://testflight.apple.com/join/khTJfrMP",
   "waitlist": {
     "endpoint": "https://aworimellnopbnhvacel.supabase.co/functions/v1/join-waitlist",
     "turnstileSiteKey": "0x4AAAAAAF1q5uEDR_ZVYsZG"
