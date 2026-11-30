@@ -32,7 +32,7 @@ A review can be up to 15,000 characters. You can edit or delete your own reviews
 
 Every profile has a **···** menu with a **Report** option, and every review has a **···** menu with **Report review**. Tell us what is wrong and, if you like, add a note.
 
-**We review every report within 24 hours.** If we agree that content breaks these rules we will act on it, which can mean removing a profile picture or review, resetting a username, clearing a display name, suspending the account, or deleting it. Accounts that repeat the behaviour, or that do something serious once, are removed without warning. We do not tell the person who reported what we decided about someone else's account.
+**We review every report within 24 hours.** If we agree that content breaks these rules we will act on it, which can mean removing a profile picture or review, resetting a username, clearing a display name, suspending the account, or deleting it. Accounts that repeat the behavior, or that do something serious once, are removed without warning. We do not tell the person who reported what we decided about someone else's account.
 
 Removing a review does not remove the ranking it came with: the book stays on that person's shelf with its score, and only the written text goes.
 
@@ -42,6 +42,12 @@ You can block anyone from the same **···** menu. Blocking is mutual and immed
 
 You do not have to report someone to block them, and you do not have to explain why.
 
+## Leaderboards and invites
+
+Leaderboards show other signed-in readers your place, how many books you've ranked, how many reviews you've written, and how many friends you've brought in. You can leave them at any time in Settings › Show me on leaderboards.
+
+Play fair. Don't create accounts, or ask other people to, just to raise your count, and don't rank books you haven't read to climb a leaderboard. We may remove leaderboard places or invite credit gained that way, and treat it like any other breach of these terms.
+
 ## Your account
 
 - Keep your password, and the Apple or Google account you sign in with, to yourself; you are responsible for what happens under your account.
@@ -50,7 +56,7 @@ You do not have to report someone to block them, and you do not have to explain 
 
 ## Your content
 
-Your username, display name, profile picture, and reviews remain yours. By posting them you give us permission to show them inside Staxx to other users - which is the whole point of a social app. Note that profile pictures are served from a public address; see the [Privacy Policy](/privacy/) for what that means.
+Your username, display name, profile picture, and reviews remain yours. By posting them you give us permission to show them inside Staxx to other users - which is the whole point of a social app. Your profile picture is shown only to signed-in readers; see the [Privacy Policy](/privacy/) for details.
 
 ## Book information
 
