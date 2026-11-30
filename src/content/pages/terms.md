@@ -1,7 +1,7 @@
 ---
 title: "Terms of Use"
 description: "The rules for using Staxx: who can join, what you may post, and how reports and blocking work."
-updated: 2026-11-11
+updated: 2026-11-29
 ---
 
 These are the rules for using Staxx. They are short on purpose. By creating an account you agree to them, along with our [Privacy Policy](/privacy/).
@@ -44,7 +44,7 @@ You do not have to report someone to block them, and you do not have to explain 
 
 ## Your account
 
-- Keep your password to yourself; you are responsible for what happens under your account.
+- Keep your password, and the Apple or Google account you sign in with, to yourself; you are responsible for what happens under your account.
 - One account per person. Do not create a new account to get around a suspension.
 - You can delete your account at any time in Settings › Delete account. It is immediate and permanent: your rankings, shelf, comparison history, follows, activity, and profile picture are all deleted.
 

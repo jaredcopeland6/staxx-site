@@ -1,14 +1,17 @@
 ---
 title: "Privacy Policy"
 description: "What Staxx collects, who can see it, the services we use, and how to delete your account."
-updated: 2026-11-27
+updated: 2026-11-29
 ---
 
 Staxx is a social book-tracking app: you rank books you've read against each other, keep a shelf of what you want to read, and see what people you follow are reading. This page describes exactly what the app collects, why, and who can see it - matched to what the app actually does, not a generic template.
 
 ## Information we collect
 
-- **Email address** - collected at sign-up and managed by our authentication provider, Supabase Auth. We use it to identify your account and for account-related emails (e.g. confirming your address). We never see or store your password ourselves.
+- **Email address, and your Apple or Google account if you sign in with one** - collected at sign-up and managed by our authentication provider, Supabase Auth. We use it to identify your account and for account-related emails (e.g. confirming your address). We never see or store your password ourselves.
+  - If you continue with **Apple**, Apple gives us an account number and your email address. If you choose Hide My Email, that is a private relay address from Apple that forwards to you. We don't ask Apple for your name.
+  - If you continue with **Google**, Google gives us an account number, your email address, your name, and the web address of your Google profile picture. Google always includes the name and picture address; Supabase keeps them with your sign-in record, and Staxx doesn't show them or copy them to your profile.
+  - Neither service gives us your password, your contacts, or anything else from your account.
 - **Username** - your unique @handle, which other users see.
 - **Display name** - optional, up to 40 characters. If you set one, it's shown on your profile, in the activity feed, and in people search, alongside your username. It can be any name you like, including your real name. You can change or clear it at any time in Edit profile.
 - **Profile picture** - optional. If you choose one, the image is resized on your device and stored by our backend provider. You can replace it at any time, and deleting your account deletes it. See "Who can see your information" for who can view it.
@@ -57,7 +60,9 @@ To understand how Staxx is used, the Staxx team looks at counts such as how many
 
 - **Open Library** - when you search for, add, or import a book, we send that search (for an import, the book's title and author) to Open Library's public API to fetch its title, author, cover image, and description. No account information is included in that request.
 - **Apple (Apple Books)** - to show a book's cover and details, our server looks the book up in Apple's public book catalog by its title and author. No account information is included.
+- **Apple (Sign in with Apple)** - if you continue with Apple, Apple confirms who you are and sends us the account number and email described above. When you delete your Staxx account, we also tell Apple to disconnect Staxx from your Apple Account.
 - **Google Books** - our server checks whether a book is fiction or non-fiction against Google's public book catalog, using only the book's title and author.
+- **Google (Sign in with Google)** - if you continue with Google, Google confirms who you are and sends us the account number, email, name, and picture address described above. When you delete your Staxx account, we also disconnect Staxx from your Google Account.
 - **Cover images** - the app loads book covers directly from Apple's and Open Library's image servers. Like any website, those servers can see your device's IP address when an image loads; nothing else about you is sent.
 - **Anthropic (Claude)** - we use Anthropic's AI models to classify a book's genre and tags. Only the book's own public metadata (title, author, subjects, description) is sent for this - never your email, username, or reading history.
 - **Supabase** - our backend provider, which hosts our database, handles authentication, and runs our server-side code. Supabase processes all of the data described above on our behalf, under its own security and privacy commitments.
@@ -69,7 +74,7 @@ We do not use any third-party advertising services. The app uses no third-party 
 
 ## Data retention and deletion
 
-You can permanently delete your account at any time from inside the app: **Profile → Settings → Delete account**. Deleting your account immediately and permanently removes your rankings and written reviews, shelf items and finish dates, reading goals, comparison history, Goodreads imports and imported star ratings, favorite genres, books hidden from your picks, follows and followers, activity, the record of when you opened the app, tag suggestions, blocks, reports you've filed (about people or books), your profile picture, and your profile (including your username and display name) - this cannot be undone. Your books also stop counting toward the shared reading counts within a day.
+You can permanently delete your account at any time from inside the app: **Profile → Settings → Delete account**. Deleting your account immediately and permanently removes your rankings and written reviews, shelf items and finish dates, reading goals, comparison history, Goodreads imports and imported star ratings, favorite genres, books hidden from your picks, follows and followers, activity, the record of when you opened the app, tag suggestions, blocks, reports you've filed (about people or books), your profile picture, and your profile (including your username and display name) - this cannot be undone. Your books also stop counting toward the shared reading counts within a day. If you signed in with Apple, Apple asks you to confirm, and Staxx is then removed from your Apple Account's list of apps that use Sign in with Apple.
 
 ## Children's privacy
 
