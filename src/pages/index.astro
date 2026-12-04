@@ -83,9 +83,9 @@ const structuredData = [
           <div class="copy">
             <p class="eyebrow">{f.eyebrow}</p>
             <h2>{f.title}</h2>
-            {f.paragraphs.map((p) => <p>{p}</p>)}
-            {f.bullets.length > 0 && (
-              <ul class="ticks">{f.bullets.map((b) => <li>{b}</li>)}</ul>
+            {(f.paragraphs ?? []).map((p) => <p>{p}</p>)}
+            {(f.bullets ?? []).length > 0 && (
+              <ul class="ticks">{(f.bullets ?? []).map((b) => <li>{b}</li>)}</ul>
             )}
           </div>
           <div class="shot">
