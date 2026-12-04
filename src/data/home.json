@@ -1,75 +1,73 @@
 {
   "seo": {
-    "title": "Staxx: Your Books, Ranked. Find Your Next Favorite.",
-    "description": "Staxx is a free book app for iPhone. Compare books head to head for scores that mean something, get picks predicted for your taste, and follow what your friends are reading."
+    "title": "Staxx: Your Reads, Ranked. Find Your Next Favorite.",
+    "description": "Staxx is a free book ranking and discovery app for iPhone. Rank your reads head-to-head, discover your next god-tier read with personalized predictions, and follow readers who are on the same page."
   },
   "hero": {
     "badge": "Coming soon to iPhone",
-    "titleStart": "Your books,",
+    "titleStart": "Your reads,",
     "titleEmphasis": "ranked.",
-    "subtitle": "Compare books head to head for scores that mean something. Get picks predicted for your taste. Follow what your friends are reading.",
+    "subtitle": "Rank your reads with scores that actually mean something to you. Discover your next god-tier read with predictions that get your taste. Follow readers who are on the same page.\n\nSee how your reads Staxx up.",
     "availability": "Free · App Store coming soon · Android coming soon"
   },
   "steps": [
     {
-      "title": "Finish a book",
-      "text": "Mark it read, then say roughly how it landed: loved it, it was okay, or not for me."
+      "title": "Finish a book.",
+      "text": "Find your latest read on Staxx and start with your gut reaction: Loved it, It was okay, or Not for me."
     },
     {
-      "title": "Pick between two",
-      "text": "A few quick head-to-heads against books you've already ranked. No stars, no second-guessing."
+      "title": "See how it Staxx up.",
+      "text": "Put your books head-to-head and let our comparison algorithm do the math. Say goodbye to sad star rating systems."
     },
     {
-      "title": "Get a real score",
-      "text": "It slots into your ranked shelf with a score out of 10 that reflects how you actually felt."
+      "title": "Get your score.",
+      "text": "Get a personalized score out of 10 that reflects how you actually felt about your read. The more you rank, the more your Staxx reflect your unique taste."
     }
   ],
   "features": [
     {
       "id": "head-to-head",
-      "eyebrow": "Head to head",
-      "title": "Stars are too blunt. Comparisons aren't.",
+      "eyebrow": "Head-to-head",
+      "title": "All five stars are not created equal.",
       "paragraphs": [
-        "Was it a 4 or a 4.5? Nobody knows. But you always know which of two books you liked more. Staxx asks that a handful of times and works out exactly where the book belongs."
+        "There's a difference between a book you enjoyed and a book that fundamentally altered your brain chemistry. Why give them the same rating? With Staxx, a few quick head-to-head comparisons turn your gut reactions into personalized scores that actually reflect your taste."
       ],
       "bullets": [
-        "Separate ranked lists for fiction and non-fiction",
-        "About 7 questions, even with 100 books on your shelf",
-        "Re-rank anything, any time"
+        "Separate Staxx for fiction and nonfiction.",
+        "100 books on your shelf? Just seven comparisons to rank your next read.",
+        "Changed your mind? Re-rank anytime."
       ]
     },
     {
       "id": "picks",
       "eyebrow": "Picked for you",
-      "title": "Know your score before you read the first page.",
+      "title": "Judge a book by more than its cover.",
       "paragraphs": [
-        "Every ranking teaches Staxx a little more about your taste: the styles, moods, and authors you keep coming back to. It predicts what you'd score books you haven't read yet.",
-        "Every book page shows how it compares with what you usually read: darker or cozier, slower or a page-turner, more romance or less.",
-        "The more you rank, the sharper it gets."
-      ],
-      "bullets": []
+        "Every book you rank helps Staxx get to know your taste, from the tropes you love to the prose, pacing, and plots you can't get enough of. Personalized predictions help you decide what's worth your time and discover hidden gems you might have otherwise overlooked. Less time debating what to read, more time reading.",
+        "Every book comes with a breakdown of how it compares to your reading habits, from mood and pacing to romance and intensity. See where it fits your taste, where it challenges it, and whether it's worth bumping to the top of your TBR.",
+        "The more you rank, the better Staxx gets at knowing the books you'll love."
+      ]
     },
     {
       "id": "discover",
       "eyebrow": "Discover",
-      "title": "Browse by genre, sorted for you.",
+      "title": "A whole world of books, Staxxed for you.",
       "paragraphs": [
-        "Tap a genre and every shelf re-sorts by your predicted score, so the best match for you is always first. Search any book, author, or reader in one place."
+        "Revisit your favorite genres or venture beyond your usual bookshelf. Every shelf is sorted by your predicted scores, putting the books you're most likely to love at the top. Discover new titles, explore authors, and find readers who share your taste, all in one place."
       ],
       "bullets": [
-        "Popular new releases from the last six months",
-        "The books your friends loved most",
-        "Readers with taste like yours, to follow"
+        "The latest releases, ranked for your taste.",
+        "Your friends' highest-ranked reads.",
+        "Discover readers who are on the same page."
       ]
     },
     {
       "id": "friends",
       "eyebrow": "Friends",
-      "title": "See what your friends are reading, and how they ranked it.",
+      "title": "Great minds read alike.",
       "paragraphs": [
-        "Follow friends to see their rankings as they happen, browse their shelves, and find out who shares your taste. Their scores help predict yours, too."
-      ],
-      "bullets": []
+        "Good taste is worth sharing. Keep up with your friends' latest reads, browse their Staxx, and discover readers whose literary tastes align with yours. Their rankings help inform your predicted scores, giving you another way to discover books you'll love."
+      ]
     }
   ],
   "faq": [
@@ -95,9 +93,9 @@
     }
   ],
   "closing": {
-    "titleStart": "What did you",
-    "titleEmphasis": "really",
-    "titleEnd": "think?",
-    "text": "Be first to rank your shelf. We'll email you the day Staxx arrives."
+    "titleStart": "See how your reads",
+    "titleEmphasis": "Staxx",
+    "titleEnd": "up.",
+    "text": "Your bookshelf is due for an upgrade. Join the waitlist and be among the first to rank your reads when Staxx launches."
   }
 }
